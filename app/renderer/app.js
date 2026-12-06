@@ -452,6 +452,7 @@ async function lobbyMedia() {
     stopLocal();
     $('#preview-note').textContent = 'Camera and microphone are off until you join a call.';
     $('#mic-level').style.width = '0';
+    await refreshDevices(); // keep the pickers filled even though nothing is captured
   } else await startLocal();
 }
 async function ensureMedia() { if (!localStream) await startLocal(); } // called before joining a room
