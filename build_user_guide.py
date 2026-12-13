@@ -180,12 +180,13 @@ def build():
         "optional (letters and digits, e.g. W1AW) and is shown beside your name. The password needs at least "
         "8 characters.",
         "To log in you can type your <b>name, email or callsign</b> - any one of them - and your password.",
-        "Skippy <b>remembers the last login</b>: the next time you start the app it signs you straight in as "
-        "the same person.",
+        "Skippy <b>keeps you signed in</b>: the next time you start the app it goes straight to the lobby. If the "
+        "server cannot be reached yet (for example while Tailscale is still starting) it keeps trying until it can. "
+        "To be asked for your password every time, open <b>Settings</b> and untick <b>Keep me signed in</b>.",
         "To use a different account, press <b>Log out</b> (top right of the lobby). The login screen returns with "
         "the last name already filled in; type another name to log in as someone else.",
     ]))
-    f.append(shot("login.png", width=4.4 * inch, caption="The login screen. Server, update-check and start-at-sign-in options are underneath."))
+    f.append(shot("login.png", width=4.4 * inch, caption="The login screen. The <b>Settings</b> button is at the top right and the server address is under <b>Server</b>."))
 
     # -------------------------------------------------------------------------
     f.append(CondPageBreak(3.2 * inch))
@@ -314,8 +315,8 @@ def build():
         "To really quit, right-click the tray icon and choose <b>Quit Skippy</b>.",
         "<b>Logging out</b> also sends Skippy to the tray. While you are logged out nobody can call you - open "
         "it from the tray and log in again when you want to be reachable.",
-        "To have Skippy start (hidden) whenever you sign in to your computer, tick <b>Start Skippy when I sign in to "
-        "this computer</b> on the login screen or in the tray menu.",
+        "To have Skippy start (hidden) with your computer, click <b>Settings</b> (login screen or lobby) and tick "
+        "<b>Start Skippy automatically when Windows starts</b>. The tray menu has the same switch.",
     ]))
 
     # -------------------------------------------------------------------------
@@ -358,7 +359,7 @@ def build():
     f.append(P("The version number is in the window's title bar and at the bottom of the login and lobby screens. "
                "When Skippy starts it checks whether a newer version has been published, either by your server or on "
                "the project's GitHub Releases page. If there is one, a banner appears with a <b>Download</b> button. "
-               "To switch the check off, untick <b>Check for updates on startup</b> on the login screen. Nothing is "
+               "To switch the check off, open <b>Settings</b> and untick <b>Check for updates on startup</b>. Nothing is "
                "downloaded or installed automatically."))
 
     # -------------------------------------------------------------------------

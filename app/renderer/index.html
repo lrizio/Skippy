@@ -21,8 +21,9 @@
 </div>
 
 <!-- ===== Login / Register ===== -->
-<section id="screen-login" class="screen center">
+<section id="screen-login" class="screen center hidden">
   <div class="card">
+    <button class="ghost gear" id="btn-settings-login" type="button" title="Settings">&#9881; Settings</button>
     <h1 class="logo">Skippy</h1>
     <p class="muted">Group video calls for up to 10 people</p>
 
@@ -90,10 +91,16 @@
         <input id="server-url" type="text" spellcheck="false">
       </label>
     </details>
-    <label class="chk"><input type="checkbox" id="chk-updates"> Check for updates on startup</label>
-    <label class="chk"><input type="checkbox" id="chk-tailscale"> Warn me if Tailscale is not running</label>
-    <label class="chk"><input type="checkbox" id="chk-autostart"> Start Skippy when I sign in to this computer</label>
     <div class="version muted" id="version-login"></div>
+  </div>
+</section>
+
+<!-- ===== Signing in with the saved login ===== -->
+<section id="screen-resume" class="screen center hidden">
+  <div class="card center-text">
+    <h1 class="logo">Skippy</h1>
+    <p id="resume-text">Signing you in&hellip;</p>
+    <button class="ghost wide" id="btn-resume-cancel" type="button">Show the login page instead</button>
   </div>
 </section>
 
@@ -106,6 +113,7 @@
     <button class="ghost btn-msg" id="btn-msg-lobby" type="button" title="Send a message to one person, even when they are offline">💬 Messages</button>
     <button class="ghost" id="btn-recordings" type="button" title="Recordings of calls and their text transcripts">🎙 Recordings</button>
     <button class="ghost" id="btn-security" type="button">🔒 Security</button>
+    <button class="ghost" id="btn-settings-lobby" type="button">&#9881; Settings</button>
     <span class="who" id="who-lobby"></span>
     <button class="ghost" id="btn-logout-lobby" type="button">Log out</button>
   </header>
@@ -191,6 +199,16 @@
   </div>
 </section>
 
+<div id="modal-settings" class="modal hidden">
+  <div class="modal-card">
+    <h2>&#9881; Settings</h2>
+    <label class="chk"><input type="checkbox" id="chk-autostart"> <span id="autostart-text">Start Skippy when I sign in to this computer</span></label>
+    <label class="chk"><input type="checkbox" id="chk-keepsigned"> Keep me signed in (no login page on startup)</label>
+    <label class="chk"><input type="checkbox" id="chk-updates"> Check for updates on startup</label>
+    <label class="chk"><input type="checkbox" id="chk-tailscale"> Warn me if Tailscale is not running</label>
+    <div class="row"><button class="primary" id="btn-settings-close" type="button">Close</button></div>
+  </div>
+</div>
 <div id="modal-people" class="modal hidden">
   <div class="modal-card">
     <h2>People online</h2>

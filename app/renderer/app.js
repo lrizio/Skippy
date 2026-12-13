@@ -59,7 +59,7 @@ function connect() {
 }
 
 function onDisconnected() {
-  if (!loggedIn) return;
+  if (!loggedIn) { if (resuming) retryResume(); return; }
   $('#conn-banner').classList.remove('hidden');
   // The server dropped us from the room, so tear down media and rebuild after reconnect.
   if (room) wantedRoom = room;
@@ -73,12 +73,53 @@ async function reconnect() {
   catch { reconnectTimer = setTimeout(reconnect, 3000); }
 }
 
+// ---------- sign in again with the saved token ----------
+// At computer startup the network or Tailscale is often not up yet, so keep trying instead of asking for the password.
+let resuming = false, resumeTimer = null;
+function startResume() {
+  resuming = true; token = S.token;
+  show('screen-resume');
+  tryResume();
+}
+async function tryResume() {
+  if (!resuming) return;
+  try { await connect(); if (resuming) wsSend({ t: 'resume', token }); }
+  catch { retryResume(); }
+}
+function retryResume() {
+  if (!resuming) return;
+  $('#resume-text').textContent = 'Waiting for the Skippy server. You will be signed in as soon as it answers.';
+  clearTimeout(resumeTimer);
+  resumeTimer = setTimeout(tryResume, 4000);
+}
+function stopResume() { resuming = false; clearTimeout(resumeTimer); }
+$('#btn-resume-cancel').onclick = () => {
+  stopResume(); token = '';
+  if (ws) { ws.onclose = null; ws.close(); ws = null; }
+  showLogin();
+};
+
+// ---------- settings ----------
+async function openSettings() {
+  const now = await api.loadSettings(); // autostart can also be changed from the tray menu
+  $('#chk-autostart').checked = !!now.autostart;
+  $('#chk-keepsigned').checked = S.keepSignedIn !== false;
+  showModal('settings', true);
+}
+$('#btn-settings-login').onclick = $('#btn-settings-lobby').onclick = openSettings;
+$('#btn-settings-close').onclick = () => showModal('settings', false);
+$('#chk-keepsigned').onchange = e => {
+  S.keepSignedIn = e.target.checked;
+  // Turning it off forgets the saved login straight away; turning it on saves the current one.
+  api.saveSettings({ keepSignedIn: S.keepSignedIn, token: S.keepSignedIn && loggedIn ? token : '' });
+};
+
 // ---------- server messages ----------
 function onServer(m) {
   switch (m.t) {
     case 'authed': return onAuthed(m);
     case 'resume-failed':
-      token = ''; api.saveSettings({ token: '' });
+      stopResume(); token = ''; api.saveSettings({ token: '' });
       if (loggedIn) { loggedIn = false; hardLeave(); toast('Session expired, please log in again.'); }
       return showLogin();
     case 'logged-out': return;
@@ -131,11 +172,12 @@ function onServer(m) {
 
 async function onAuthed(m) {
   const wasLoggedIn = loggedIn;
+  stopResume();
   me = m.user; me.totp = !!m.totp; token = m.token; loggedIn = true;
   turnInfo = m.turn && m.turn.port ? m.turn : null;
   showTotpStage(false);
   $('#conn-banner').classList.add('hidden');
-  const patch = { token };
+  const patch = { token: S.keepSignedIn === false ? '' : token };
   if (pendingLogin) { patch.lastLogin = pendingLogin; S.lastLogin = pendingLogin; pendingLogin = ''; }
   api.saveSettings({ ...patch, serverUrl: ($('#server-url').value || S.serverUrl).trim() });
   $('#who-lobby').textContent = $('#who-call').textContent = me.name + (me.callsign ? ` (${me.callsign})` : '');
@@ -1364,16 +1406,12 @@ function initTailscaleCheck() {
   $('#chk-updates').onchange = e => { S.checkUpdates = e.target.checked; api.saveSettings({ checkUpdates: e.target.checked }); };
   checkForUpdates();
   initTailscaleCheck();
-  $('#chk-autostart').checked = !!S.autostart;
+  if (/^Win/.test(navigator.platform)) $('#autostart-text').textContent = 'Start Skippy automatically when Windows starts';
   $('#chk-autostart').onchange = e => api.setAutostart(e.target.checked);
   for (const id of ['#version-login', '#version-lobby']) $(id).textContent = 'Skippy v' + S.version;
   $('#login-id').value = S.lastLogin || '';
 
   // Auto sign-in as the last user, if their session is still valid.
-  if (S.token) {
-    show('screen-login');
-    try { await connect(); wsSend({ t: 'resume', token: S.token }); token = S.token; return; }
-    catch { $('#login-error').textContent = 'Could not reach the server - log in when it is available.'; }
-  }
+  if (S.token && S.keepSignedIn !== false) return startResume();
   showLogin();
 })();

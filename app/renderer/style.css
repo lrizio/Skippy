@@ -15,7 +15,7 @@ body { background: var(--bg); color: var(--text); font: 14px/1.4 "Segoe UI", sys
 .logo { font-size: 38px; font-weight: 700; color: var(--accent); margin: 0; letter-spacing: .5px; }
 .logo.small { font-size: 20px; }
 
-.card { width: 380px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 28px; }
+.card { position: relative; width: 380px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 28px; }
 .card p { margin: 4px 0 18px; }
 .card h1.logo, .card > p { text-align: center; }
 .tabs { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
@@ -113,6 +113,7 @@ button.icon { background: var(--panel2); border: 1px solid var(--line); color: v
 
 .chk { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; }
 .chk input { width: auto; margin: 0; }
+.card .gear { position: absolute; top: 10px; right: 10px; padding: 5px 10px; font-size: 12px; }
 .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; z-index: 20; }
 .modal-card { width: 380px; max-width: 90vw; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
 .modal-card h2 { margin: 0 0 12px; }
